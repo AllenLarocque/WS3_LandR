@@ -109,6 +109,30 @@ source("global.R")
 
 `global.R` handles package installation, Python venv configuration (`~/.venvs/ws3`), study area setup, and launches the coupled SpaDES simulation via `simInit2()` + `spades()`.
 
+### Checkouts made before PR #9: clear the old cached inits
+
+PR #9 removed a local patch of `LandR::makeEcoregionMap()` that gave most pixels the wrong ecoregion
+group (5 groups on the map instead of the right ones), which `Biomass_core` and the regeneration
+then used. The cache does not see changes inside LandR functions, so a checkout that still has its
+old `cache/` folder can reload the `Biomass_borealDataPrep` and `Biomass_core` inits built with the
+old map, and the run would quietly keep the wrong ecoregions. Before the first run after updating,
+either use a fresh `cachePath`, or remove these cache entries:
+
+| cacheId | What it holds |
+|---|---|
+| `bf2dc0eebae8938c` | `Biomass_borealDataPrep` init with the old 5-group ecoregion map |
+| `950f7ecda25b2075` | `Biomass_core` init built on it |
+| `e7087d95a035f655` | the cached `simInitAndSpades` call built on it |
+| `e9f18d057ec12a1b` | an older `Biomass_borealDataPrep` init (ecoregions 1 and 2 swapped) |
+
+```r
+for (id in c("bf2dc0eebae8938c", "950f7ecda25b2075", "e7087d95a035f655", "e9f18d057ec12a1b"))
+  reproducible::clearCache("cache", userTags = paste0("cacheId:", id), ask = FALSE)
+```
+
+Outputs made before PR #9 that depend on regrowth (yield curves, harvest schedules and anything
+after the first harvest) used the wrong ecoregion groups for regeneration: rerun the ones you still use.
+
 ---
 
 ## Dependencies
