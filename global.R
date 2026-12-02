@@ -112,10 +112,6 @@ out <- SpaDES.project::setupProject(
 ## not declare it, so a fresh environment failed with "No module named 'pulp'" (2026-11-26).
 reticulate::py_require(c("ws3", "pulp"))
 
-## Temporary workaround for a LandR::makeEcoregionMap bug, see R/patchLandR.R
-source("R/patchLandR.R")
-patchMakeEcoregionMap()
-
 if (isTRUE(doRun)) {
   sim <- SpaDES.core::simInitAndSpades2(out)
 }
