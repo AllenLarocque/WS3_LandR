@@ -46,7 +46,7 @@ out <- SpaDES.project::setupProject(
               "PredictiveEcology/Biomass_speciesParameters@development",
               "PredictiveEcology/Biomass_core@development",
               ## pinned at commits on their allen-dev branches; the submodules are checked out there
-              "AllenLarocque/biomass_yieldTablesWS3@9c874a8a8bcad7f6d7a99e162f6218aec1faced5",
+              "AllenLarocque/biomass_yieldTablesWS3@deb644cf6d789dde83c89b132d73d5f8113b0abf",
               "AllenLarocque/biomass_ws3Harvest@b01f64a8b7ba034024fb5c54af1505058afcc29d",
               "AllenLarocque/ws3Verify@main"),
   times = list(start = .baseYear, end = .baseYear + .periodLength * .horizon),
