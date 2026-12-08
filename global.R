@@ -45,8 +45,9 @@ out <- SpaDES.project::setupProject(
               "PredictiveEcology/Biomass_speciesFactorial@development",
               "PredictiveEcology/Biomass_speciesParameters@development",
               "PredictiveEcology/Biomass_core@development",
-              "AllenLarocque/biomass_yieldTablesWS3@main",
-              "AllenLarocque/biomass_ws3Harvest@main",
+              ## pinned at commits on their allen-dev branches; the submodules are checked out there
+              "AllenLarocque/biomass_yieldTablesWS3@deb644cf6d789dde83c89b132d73d5f8113b0abf",
+              "AllenLarocque/biomass_ws3Harvest@b01f64a8b7ba034024fb5c54af1505058afcc29d",
               "AllenLarocque/ws3Verify@main"),
   times = list(start = .baseYear, end = .baseYear + .periodLength * .horizon),
   packages = c("PredictiveEcology/SpaDES.core@development (>= 3.2.1.9053)",
@@ -63,7 +64,6 @@ out <- SpaDES.project::setupProject(
   options = list(
     repos = repos,
     reproducible.destinationPath = paths$inputPath,
-    reproducible.destinationPathShared = "data", # downloads shared between projects (may be a link)
     spades.allowInitDuringSimInit = TRUE,
     reproducible.useCache = TRUE
   ),
@@ -107,12 +107,10 @@ out <- SpaDES.project::setupProject(
   functions = "R/studyArea.R"
 )
 
-## ws3 runs in a Python environment that reticulate builds with uv on first use
-reticulate::py_require("ws3")
-
-## Temporary workaround for a LandR::makeEcoregionMap bug, see R/patchLandR.R
-source("R/patchLandR.R")
-patchMakeEcoregionMap()
+## ws3 runs in a Python environment that reticulate builds with uv on first use.
+## pulp: ws3 1.0.5's Problem.status() imports it whatever the solver (highs here), but ws3 does
+## not declare it, so a fresh environment failed with "No module named 'pulp'" (2026-11-26).
+reticulate::py_require(c("ws3", "pulp"))
 
 if (isTRUE(doRun)) {
   sim <- SpaDES.core::simInitAndSpades2(out)
